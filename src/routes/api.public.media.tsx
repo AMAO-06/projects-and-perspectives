@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/public/media")({
         if (error || !data) return new Response("Not found", { status: 404 });
 
         const headers = new Headers();
-        headers.set("content-type", data.type || null ?? "application/octet-stream");
+        headers.set("content-type", data.type || "application/octet-stream");
         headers.set("cache-control", "public, max-age=86400, stale-while-revalidate=604800");
         return new Response(data, { status: 200, headers });
       },
