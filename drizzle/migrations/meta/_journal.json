@@ -8,6 +8,13 @@
       "when": 1792779785487,
       "tag": "0000_site_content_admin_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794785838767,
+      "tag": "0001_restrict_media_reads",
+      "breakpoints": true
     }
   ]
 }
