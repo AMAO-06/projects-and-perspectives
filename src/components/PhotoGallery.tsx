@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
-import { entryCode, mediaUrl } from "@/lib/site-content";
+import { ChevronLeft, ChevronRight, Maximize2, Play, X } from "lucide-react";
+import { entryCode, isVideoPath, mediaUrl } from "@/lib/site-content";
 
-/** Photo grid with a full-screen viewer (keyboard, swipe, true fullscreen). */
+/** Project media grid with a full-screen photo and video viewer. */
 export function PhotoGallery({ photos, title }: { photos: string[]; title: string }) {
   const [index, setIndex] = useState<number | null>(null);
   const viewerRef = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ export function PhotoGallery({ photos, title }: { photos: string[]; title: strin
   }, [isOpen, close, step]);
 
   if (photos.length === 0) {
-    return <p className="mt-12 font-mono text-sm text-muted-foreground">// no photos uploaded yet</p>;
+    return <p className="mt-12 font-mono text-sm text-muted-foreground">// no gallery media uploaded yet</p>;
   }
 
   const current = index !== null ? photos[index] : undefined;
@@ -58,13 +58,32 @@ export function PhotoGallery({ photos, title }: { photos: string[]; title: strin
             type="button"
             onClick={() => setIndex(i)}
             className="frame group relative overflow-hidden rounded-xl border bg-card text-left transition-all hover:border-primary hover:shadow-glow"
+            aria-label={`View ${isVideoPath(path) ? "video" : "photo"} ${i + 1}`}
           >
-            <img
-              src={mediaUrl(path)}
-              alt={`${title} photo ${i + 1}`}
-              className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              loading="lazy"
-            />
+            {isVideoPath(path) ? (
+              <>
+                <video
+                  src={mediaUrl(path)}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  aria-label={`${title} video ${i + 1}`}
+                />
+                <span className="absolute inset-0 grid place-items-center bg-background/20" aria-hidden="true">
+                  <span className="grid h-12 w-12 place-items-center rounded-full border bg-background/80 text-primary">
+                    <Play className="h-5 w-5 fill-current" />
+                  </span>
+                </span>
+              </>
+            ) : (
+              <img
+                src={mediaUrl(path)}
+                alt={`${title} photo ${i + 1}`}
+                className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+            )}
             <span className="absolute bottom-2 left-2 rounded bg-background/80 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-primary">
               {entryCode("FIG", i)}
             </span>
@@ -78,7 +97,7 @@ export function PhotoGallery({ photos, title }: { photos: string[]; title: strin
           className="fixed inset-0 z-[60] flex items-center justify-center bg-background/95 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label={`${title} photo viewer`}
+          aria-label={`${title} media viewer`}
           onClick={close}
           onTouchStart={(e) => {
             touchStart.current = e.touches[0]?.clientX ?? null;
@@ -131,12 +150,24 @@ export function PhotoGallery({ photos, title }: { photos: string[]; title: strin
               </button>
             </>
           )}
-          <img
-            src={mediaUrl(current)}
-            alt={`${title} photo ${(index ?? 0) + 1}`}
-            className="max-h-[85vh] max-w-[90vw] rounded-lg border object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
+          {isVideoPath(current) ? (
+            <video
+              src={mediaUrl(current)}
+              controls
+              playsInline
+              preload="metadata"
+              aria-label={`${title} video ${(index ?? 0) + 1}`}
+              className="max-h-[85vh] max-w-[90vw] rounded-lg border object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <img
+              src={mediaUrl(current)}
+              alt={`${title} photo ${(index ?? 0) + 1}`}
+              className="max-h-[85vh] max-w-[90vw] rounded-lg border object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          )}
           <div className="absolute bottom-4 font-mono text-sm text-muted-foreground">
             {entryCode("FIG", index ?? 0)} · {(index ?? 0) + 1} / {photos.length}
           </div>

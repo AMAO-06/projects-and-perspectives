@@ -22,6 +22,12 @@ export function mediaUrl(path: string): string {
   return `/api/public/media?path=${encodeURIComponent(path)}`;
 }
 
+/** Recognize browser-friendly video files stored alongside gallery images. */
+export function isVideoPath(path: string): boolean {
+  const pathname = path.split(/[?#]/, 1)[0] ?? "";
+  return /\.(mp4|m4v|webm|mov|ogv)$/i.test(pathname);
+}
+
 /** Cover photo first, then the gallery, without duplicates. */
 export function photosOf(entry: { image?: string | undefined; gallery?: string[] | undefined } | undefined): string[] {
   if (!entry) return [];

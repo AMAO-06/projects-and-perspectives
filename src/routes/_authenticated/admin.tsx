@@ -3,10 +3,10 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
-import { mediaUrl, siteContentQueryOptions, type SectionName, type SiteContent } from "@/lib/site-content";
+import { isVideoPath, mediaUrl, siteContentQueryOptions, type SectionName, type SiteContent } from "@/lib/site-content";
 import { saveSiteSection } from "@/lib/site-content.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -288,9 +288,10 @@ function AdminPage() {
                 onPicked={(path) => updateList("projects", i, { image: path })}
               />
               <GalleryPicker
-                label="Gallery photos (shown on the project's page)"
+                label="Gallery photos and videos (shown on the project's page)"
                 paths={p.gallery ?? []}
                 onChange={(gallery) => updateList("projects", i, { gallery })}
+                allowVideo
               />
             </EntryShell>
           ))}
@@ -479,10 +480,12 @@ function GalleryPicker({
   label,
   paths,
   onChange,
+  allowVideo = false,
 }: {
   label: string;
   paths: string[];
   onChange: (paths: string[]) => void;
+  allowVideo?: boolean;
 }) {
   const [uploading, setUploading] = useState(false);
 
@@ -505,7 +508,16 @@ function GalleryPicker({
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {paths.map((path, i) => (
             <div key={path} className="group relative">
-              <img src={mediaUrl(path)} alt="" className="h-20 w-full rounded-lg border object-cover" />
+              {isVideoPath(path) ? (
+                <div className="relative">
+                  <video src={mediaUrl(path)} muted playsInline preload="metadata" className="h-20 w-full rounded-lg border object-cover" />
+                  <span className="absolute inset-0 grid place-items-center bg-background/20" aria-hidden="true">
+                    <Play className="h-5 w-5 fill-current text-primary" />
+                  </span>
+                </div>
+              ) : (
+                <img src={mediaUrl(path)} alt="" className="h-20 w-full rounded-lg border object-cover" />
+              )}
               <button
                 type="button"
                 onClick={() => onChange(paths.filter((_, j) => j !== i))}
@@ -520,7 +532,7 @@ function GalleryPicker({
       )}
       <Input
         type="file"
-        accept="image/*"
+        accept={allowVideo ? "image/*,video/mp4,video/webm,video/quicktime,video/ogg" : "image/*"}
         multiple
         disabled={uploading}
         onChange={(e) => {
@@ -529,7 +541,11 @@ function GalleryPicker({
         }}
       />
       <p className="text-xs text-muted-foreground">
-        {uploading ? "Uploading…" : "Pick several photos at once — press Save to apply."}
+        {uploading
+          ? "Uploading…"
+          : allowVideo
+            ? "Pick several photos and videos at once — press Save to apply."
+            : "Pick several photos at once — press Save to apply."}
       </p>
     </div>
   );
