@@ -13,6 +13,8 @@ export const Route = createFileRoute("/projects")({
       { name: "description", content: "Robotics, embedded systems and automation projects." },
       { property: "og:title", content: `Projects — ${fallbackProfile.name}` },
       { property: "og:description", content: "Robotics, embedded systems and automation projects." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ProjectsPage,

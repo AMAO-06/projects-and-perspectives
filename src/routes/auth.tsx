@@ -75,7 +75,7 @@ function AuthPage() {
       <p className="mt-2 text-sm text-muted-foreground">
         {mode === "forgot"
           ? "Enter your email and we'll send you a reset link."
-          : "This area is for the site owner to edit content and upload photos."}
+          : "This area is for the site owner to edit content and upload photos and videos."}
       </p>
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <div className="space-y-2">

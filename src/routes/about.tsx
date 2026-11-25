@@ -12,6 +12,8 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: `About ${fallbackProfile.name}, mechatronics engineer in ${fallbackProfile.location}.` },
       { property: "og:title", content: `About — ${fallbackProfile.name}` },
       { property: "og:description", content: `About ${fallbackProfile.name}, mechatronics engineer.` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AboutPage,

@@ -24,6 +24,7 @@ export const Route = createFileRoute("/research_/$researchId")({
         { property: "og:title", content: title },
         { property: "og:description", content: item?.abstract ?? "Research details and photos." },
         { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary" },
       ],
     };
   },

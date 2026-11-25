@@ -13,6 +13,8 @@ export const Route = createFileRoute("/research")({
       { name: "description", content: "Papers, thesis and research work in mechatronics and control." },
       { property: "og:title", content: `Research — ${fallbackProfile.name}` },
       { property: "og:description", content: "Papers, thesis and research work in mechatronics and control." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ResearchPage,
