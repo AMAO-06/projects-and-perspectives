@@ -3,7 +3,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, GripVertical, Play } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Play, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { isVideoPath, mediaUrl, siteContentQueryOptions, type SectionName, type SiteContent } from "@/lib/site-content";
@@ -452,13 +452,28 @@ function PhotoPicker({
 }: {
   label: string;
   path?: string | undefined;
-  onPicked: (path: string) => void;
+  onPicked: (path: string | undefined) => void;
 }) {
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
       <div className="flex items-center gap-3">
-        {path && <img src={mediaUrl(path)} alt="" className="h-12 w-12 rounded-lg border object-cover" />}
+        {path && (
+          <>
+            <img src={mediaUrl(path)} alt="" className="h-12 w-12 rounded-lg border object-cover" />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 shrink-0"
+              onClick={() => onPicked(undefined)}
+              aria-label={`Remove ${label.toLowerCase()}`}
+              title={`Remove ${label.toLowerCase()}`}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </>
+        )}
         <Input
           type="file"
           accept="image/*"
@@ -507,7 +522,7 @@ function GalleryPicker({
       {paths.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {paths.map((path, i) => (
-            <div key={path} className="group relative">
+            <div key={path} className="relative">
               {isVideoPath(path) ? (
                 <div className="relative">
                   <video src={mediaUrl(path)} muted playsInline preload="metadata" className="h-20 w-full rounded-lg border object-cover" />
@@ -518,14 +533,17 @@ function GalleryPicker({
               ) : (
                 <img src={mediaUrl(path)} alt="" className="h-20 w-full rounded-lg border object-cover" />
               )}
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="icon"
+                className="absolute right-1 top-1 h-7 w-7"
                 onClick={() => onChange(paths.filter((_, j) => j !== i))}
-                className="absolute right-1 top-1 rounded-full bg-background/80 px-1.5 text-xs text-foreground opacity-0 transition-opacity group-hover:opacity-100"
-                aria-label="Remove photo"
+                aria-label={isVideoPath(path) ? "Remove video from gallery" : "Remove photo from gallery"}
+                title={isVideoPath(path) ? "Remove video" : "Remove photo"}
               >
-                ✕
-              </button>
+                <Trash2 className="h-4 w-4" />
+              </Button>
             </div>
           ))}
         </div>
